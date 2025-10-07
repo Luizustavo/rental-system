@@ -10,9 +10,9 @@ export const azureConfig = {
     containerName: "luiz-gustavo",
   },
   table: {
-    vehiclesTable: "vehicles",
-    customersTable: "customers",
-    rentalsTable: "rentals",
+    vehiclesTable: "luizgustavovehicles",
+    customersTable: "luizgustavocustomers",
+    rentalsTable: "luizgustavorentals",
   },
 }
 

@@ -28,7 +28,8 @@ export function RentalForm({ rental, onSuccess, onCancel }: RentalFormProps) {
   const [endDate, setEndDate] = useState(rental?.endDate || "")
   const [calculatedAmount, setCalculatedAmount] = useState<number | null>(null)
 
-  const { vehicles, isLoading: loadingVehicles } = useVehicles({ available: true })
+  // Ao editar, busca todos os veículos. Ao criar, busca apenas disponíveis
+  const { vehicles, isLoading: loadingVehicles } = useVehicles(rental ? {} : { available: true })
   const { customers, isLoading: loadingCustomers } = useCustomers()
 
   const selectedVehicle = vehicles?.find((v) => v.rowKey === selectedVehicleId)
@@ -97,7 +98,7 @@ export function RentalForm({ rental, onSuccess, onCancel }: RentalFormProps) {
           <CardDescription>Selecione o veículo e cliente</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex flex-col items-center justify-center gap-4">
             <div className="space-y-2">
               <Label htmlFor="vehicleId">Veículo</Label>
               <Select

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { StatsCard } from "@/components/admin/stats-card";
 import {
   Card,
@@ -8,14 +9,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useVehicles } from "@/hooks/use-vehicles";
 import { useCustomers } from "@/hooks/use-customers";
 import { useRentals } from "@/hooks/use-rentals";
 import { Car, Users, Calendar, DollarSign, AlertCircle } from "lucide-react";
 import { RentalCard } from "@/components/rentals/rental-card";
+import { RentalForm } from "@/components/rentals/rental-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Rental } from "@/lib/types";
 
 export default function AdminDashboard() {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingRental, setEditingRental] = useState<Rental | undefined>();
+
   const { vehicles, isLoading: loadingVehicles } = useVehicles();
   const { customers, isLoading: loadingCustomers } = useCustomers();
   const {
@@ -36,6 +43,11 @@ export default function AdminDashboard() {
       .toFixed(2) || "0.00";
 
   const recentRentals = rentals?.slice(0, 5) || [];
+
+  const handleEditRental = (rental: any) => {
+    setEditingRental(rental);
+    setIsFormOpen(true);
+  };
 
   const handleCancelRental = async (rental: any) => {
     if (!confirm("Tem certeza que deseja cancelar esta locação?")) return;
@@ -77,6 +89,17 @@ export default function AdminDashboard() {
       console.error("Error completing rental:", error);
       alert("Erro ao concluir locação");
     }
+  };
+
+  const handleFormSuccess = () => {
+    setIsFormOpen(false);
+    setEditingRental(undefined);
+    mutateRentals();
+  };
+
+  const handleFormCancel = () => {
+    setIsFormOpen(false);
+    setEditingRental(undefined);
   };
 
   if (loadingVehicles || loadingCustomers || loadingRentals) {
@@ -147,6 +170,7 @@ export default function AdminDashboard() {
                 <RentalCard
                   key={rental.rowKey}
                   rental={rental}
+                  onEdit={handleEditRental}
                   onCancel={handleCancelRental}
                   onComplete={handleCompleteRental}
                 />
@@ -162,6 +186,15 @@ export default function AdminDashboard() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Editar Locação</DialogTitle>
+          </DialogHeader>
+          <RentalForm rental={editingRental} onSuccess={handleFormSuccess} onCancel={handleFormCancel} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
